@@ -71,6 +71,22 @@ $cats = db()->query('SELECT c.*, (SELECT COUNT(*) FROM produtos WHERE categoria_
   </div>
 </section>
 
+<?php $promo = db()->query("SELECT codigo, tipo, valor FROM cupoes WHERE ativo = 1 AND usos_max IS NULL AND minimo = 0 AND (validade IS NULL OR validade >= CURDATE()) ORDER BY id LIMIT 1")->fetch();
+$ultimo = db()->query('SELECT titulo, slug FROM posts WHERE publicado = 1 ORDER BY criado_em DESC LIMIT 1')->fetch(); ?>
+<?php if ($promo || $ultimo): ?>
+<section style="padding-top:0"><div class="container">
+  <?php if ($promo): ?>
+  <div class="promo reveal">
+    <div><span class="eyebrow">Oferta</span><h3>-<?= $promo['tipo'] === 'percentagem' ? (float)$promo['valor'] . '%' : money($promo['valor']) ?> na tua compra</h3><p>Usa o código <code><?= e($promo['codigo']) ?></code> no carrinho.</p></div>
+    <a href="<?= url('loja.php') ?>" class="btn">Aproveitar →</a>
+  </div>
+  <?php endif; ?>
+  <?php if ($ultimo): ?>
+  <p class="free-note reveal" style="margin-top:20px">Novidade: <a href="<?= url('post.php?slug=' . urlencode($ultimo['slug'])) ?>" style="text-decoration:underline"><?= e($ultimo['titulo']) ?></a> · <a href="<?= url('blog.php') ?>" style="text-decoration:underline">ver todas</a></p>
+  <?php endif; ?>
+</div></section>
+<?php endif; ?>
+
 <div class="cta-band">
   <div class="container reveal">
     <span class="eyebrow">Pronto?</span>

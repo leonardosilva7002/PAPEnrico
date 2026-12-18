@@ -48,7 +48,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.1;letter-spacing:-.02em}
 .header.scrolled{background:rgba(10,10,10,.82);backdrop-filter:blur(14px);padding:12px 0;border-color:var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .logo{font-family:var(--display);font-weight:700;font-size:1.35rem;letter-spacing:.14em}
-.menu{display:flex;gap:34px;align-items:center}
+.menu{display:flex;gap:26px;align-items:center}
 .menu a.link{position:relative;font-size:.88rem;letter-spacing:.08em;text-transform:uppercase;color:var(--light);padding:4px 0}
 .menu a.link::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:100%;background:var(--white);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
 .menu a.link:hover,.menu a.link.active{color:var(--white)}
@@ -239,7 +239,7 @@ tr:last-child td{border-bottom:0}
 
 /* ---------- Footer ---------- */
 .footer{border-top:1px solid var(--line);background:var(--bg-2);padding:70px 0 30px}
-.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;margin-bottom:50px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px}
 .foot-grid p{color:var(--muted);max-width:340px;margin-top:14px}
 .foot-grid h4{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
 .foot-grid li{margin-bottom:10px}
@@ -274,3 +274,34 @@ tr:last-child td{border-bottom:0}
   .foot-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}.hero h1 .line span,.hero p,.hero .cta,.hero-art{opacity:1;transform:none}}
+
+/* ---------- Expansão: páginas de conteúdo ---------- */
+.prose-wrap{max-width:860px}
+.prose h2{font-size:1.5rem;margin:34px 0 12px}
+.prose h2:first-child{margin-top:0}
+.prose p,.prose li{color:var(--light);margin-bottom:12px}
+.prose ul,.prose ol{padding-left:22px;margin-bottom:12px}
+.prose ul{list-style:disc}.prose ol{list-style:decimal}
+.prose a{text-decoration:underline}
+details.faq{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px;overflow:hidden;transition:border-color .3s}
+details.faq[open],details.faq:hover{border-color:var(--mid)}
+details.faq summary{cursor:pointer;padding:18px 22px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--muted);transition:transform .3s var(--ease)}
+details.faq[open] summary::after{transform:rotate(45deg)}
+details.faq p{padding:0 22px 20px;color:var(--muted)}
+.mapa{width:100%;height:280px;border:1px solid var(--line);border-radius:var(--radius);margin-top:20px;filter:grayscale(1) invert(.92) contrast(.9)}
+.err404{font-size:clamp(7rem,24vw,16rem);color:transparent;-webkit-text-stroke:2px var(--mid);line-height:1}
+.promo{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:40px 44px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(120deg,var(--card-2),var(--bg-2))}
+.promo h3{font-size:clamp(1.5rem,3vw,2.2rem);text-transform:uppercase}
+.promo p{color:var(--muted);margin-top:6px}
+.promo code{background:var(--bg);border:1px dashed var(--light);padding:2px 10px;border-radius:6px;color:var(--white)}
+.cookie-bar{position:fixed;left:20px;right:20px;bottom:20px;max-width:620px;margin-inline:auto;z-index:400;display:flex;gap:18px;align-items:center;justify-content:space-between;padding:16px 22px;background:var(--card-2);border:1px solid var(--mid);border-radius:14px;box-shadow:0 12px 40px #000a;font-size:.88rem}
+.cookie-bar[hidden]{display:none}
+@media print{
+  .header,.footer,.cookie-bar,.no-print,.flashes{display:none!important}
+  body{background:#fff;color:#000;animation:none}
+  .summary,.table-wrap{background:#fff!important;border-color:#bbb!important;color:#000!important}
+  .summary *,th,td,.sum-line{color:#000!important;background:none!important}
+  section{padding:0}
+}

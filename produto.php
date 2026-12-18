@@ -57,6 +57,12 @@ $rel->execute([$id, $p['categoria_id']]); $rel = $rel->fetchAll();
         <button type="submit" class="btn" <?= $p['stock_total'] < 1 ? 'disabled' : '' ?>><?= $p['stock_total'] < 1 ? 'Esgotado' : 'Adicionar ao carrinho' ?></button>
       </div>
     </form>
+    <?php $isFav = in_array($id, favorito_ids(), true); ?>
+    <form method="post" action="<?= url('favoritos.php') ?>" style="margin-top:14px"><?= csrf_field() ?>
+      <input type="hidden" name="produto_id" value="<?= $id ?>"><input type="hidden" name="voltar" value="<?= e($_SERVER['REQUEST_URI']) ?>">
+      <button class="btn ghost block"><?= $isFav ? '♥ Nos favoritos (remover)' : '♡ Adicionar aos favoritos' ?></button>
+    </form>
+    <p class="free-note" style="margin-top:18px">Portes grátis acima de <?= money(PORTES_GRATIS_ACIMA) ?> · <a href="<?= url('trocas.php') ?>" style="text-decoration:underline">Trocas e devoluções em 30 dias</a></p>
   </div>
 </div>
 

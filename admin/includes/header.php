@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../includes/functions.php';
 require_admin();                                  // protege TODAS as páginas do gestor
 $adm = db()->prepare('SELECT nome FROM admins WHERE id = ?'); $adm->execute([admin_id()]); $admNome = $adm->fetchColumn();
 $active = $active ?? '';
+$naoLidas = (int)db()->query('SELECT COUNT(*) FROM mensagens WHERE lida = 0')->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="pt"><head>
@@ -18,8 +19,8 @@ $active = $active ?? '';
 <aside class="side">
   <a class="logo" href="<?= url('admin/index.php') ?>"><?= e(SITE_NAME) ?></a>
   <small>Gestor</small>
-  <?php foreach (['index' => 'Dashboard', 'produtos' => 'Produtos', 'categorias' => 'Categorias', 'encomendas' => 'Encomendas', 'conta' => 'Password'] as $k => $l): ?>
-    <a class="nav-i <?= $active === $k ? 'active' : '' ?>" href="<?= url("admin/$k.php") ?>"><?= $l ?></a>
+  <?php foreach (['index' => 'Dashboard', 'produtos' => 'Produtos', 'categorias' => 'Categorias', 'encomendas' => 'Encomendas', 'cupoes' => 'Cupões', 'utilizadores' => 'Utilizadores', 'mensagens' => 'Mensagens', 'blog' => 'Blog', 'conta' => 'Password'] as $k => $l): ?>
+    <a class="nav-i <?= $active === $k ? 'active' : '' ?>" href="<?= url("admin/$k.php") ?>"><?= $l ?><?php if ($k === 'mensagens' && $naoLidas): ?><span class="n"><?= $naoLidas ?></span><?php endif; ?></a>
   <?php endforeach; ?>
   <div class="bottom">
     <a class="nav-i" href="<?= url('index.php') ?>" target="_blank">Ver site ↗</a>

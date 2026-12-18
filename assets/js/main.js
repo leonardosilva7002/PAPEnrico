@@ -67,6 +67,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* Confirmações em formulários */
+  if (!document.body.classList.contains('admin')) $$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+
+  /* Aviso de cookies */
+  const bar = $('#cookieBar');
+  if (bar && !localStorage.getItem('cookies_ok')) {
+    bar.hidden = false;
+    $('#cookieOk').addEventListener('click', () => { localStorage.setItem('cookies_ok', '1'); bar.hidden = true; });
+  }
+
   /* Carrinho: atualizar quantidade automaticamente */
   $$('.qty-auto').forEach(i => i.addEventListener('change', () => i.form.submit()));
 });

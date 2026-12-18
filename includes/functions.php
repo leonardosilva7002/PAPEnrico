@@ -50,7 +50,7 @@ function csrf_check(): void {
 function user_id(): ?int { return $_SESSION['user_id'] ?? null; }
 function current_user(): ?array {
     if (!user_id()) return null;
-    $s = db()->prepare('SELECT id, nome, email, telefone FROM utilizadores WHERE id = ?');
+    $s = db()->prepare('SELECT id, nome, email, telefone FROM utilizadores WHERE id = ? AND ativo = 1');
     $s->execute([user_id()]);
     return $s->fetch() ?: null;
 }
@@ -152,4 +152,68 @@ function produtos_sql(string $where = '1=1', string $order = 'p.criado_em DESC',
               (SELECT COALESCE(SUM(stock),0) FROM produto_tamanhos WHERE produto_id = p.id) AS stock_total
             FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
             WHERE p.ativo = 1 AND ($where) ORDER BY $order $limit";
+}
+
+/* =====================================================
+   EXPANSÃO: cupões, totais, favoritos, moradas
+   ===================================================== */
+
+/* Valida um código de cupão para um subtotal. Devolve [cupão|null, mensagem de erro] */
+function cupao_validar(string $codigo, float $sub): array {
+    $s = db()->prepare('SELECT * FROM cupoes WHERE codigo = ?');
+    $s->execute([strtoupper(trim($codigo))]);
+    $c = $s->fetch();
+    if (!$c || !$c['ativo'])                                   return [null, 'Cupão inválido.'];
+    if ($c['validade'] && $c['validade'] < date('Y-m-d'))      return [null, 'Este cupão já expirou.'];
+    if ($c['usos_max'] !== null && $c['usos'] >= $c['usos_max']) return [null, 'Este cupão já atingiu o limite de utilizações.'];
+    if ($sub < (float)$c['minimo'])                            return [null, 'Este cupão exige uma compra mínima de ' . money($c['minimo']) . '.'];
+    return [$c, ''];
+}
+function cupao_desconto(array $c, float $sub): float {
+    $d = $c['tipo'] === 'percentagem' ? $sub * $c['valor'] / 100 : (float)$c['valor'];
+    return round(min($d, $sub), 2);
+}
+
+/* Totais do carrinho (já com o cupão guardado em sessão, se ainda for válido) */
+function cart_totals(array $items): array {
+    $sub = cart_subtotal($items); $ship = cart_shipping($sub);
+    $cupao = null; $desc = 0.0;
+    if (!empty($_SESSION['cupao'])) {
+        [$cupao, $err] = cupao_validar($_SESSION['cupao'], $sub);
+        if ($cupao) $desc = cupao_desconto($cupao, $sub); else unset($_SESSION['cupao']);
+    }
+    return ['sub' => $sub, 'ship' => $ship, 'cupao' => $cupao, 'desc' => $desc, 'total' => $sub - $desc + $ship];
+}
+
+/* ---------- Favoritos ---------- */
+function favorito_ids(): array {
+    static $ids = null;
+    if ($ids === null) {
+        $ids = [];
+        if (user_id()) {
+            $s = db()->prepare('SELECT produto_id FROM favoritos WHERE utilizador_id = ?');
+            $s->execute([user_id()]);
+            $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
+        }
+    }
+    return $ids;
+}
+
+/* ---------- Validação partilhada de moradas ---------- */
+function validar_morada(array $v): array {
+    $er = [];
+    if (mb_strlen($v['nome']) < 2) $er[] = 'Indica o nome.';
+    if (!preg_match('/^\+?[0-9 ]{9,15}$/', $v['telefone'])) $er[] = 'Telefone inválido.';
+    if (mb_strlen($v['morada']) < 5) $er[] = 'Indica a morada.';
+    if (!preg_match('/^\d{4}-\d{3}$/', $v['codigo_postal'])) $er[] = 'Código postal inválido (formato 0000-000).';
+    if (mb_strlen($v['cidade']) < 2) $er[] = 'Indica a cidade.';
+    return $er;
+}
+
+/* Navegação da área de cliente */
+function conta_nav(string $ativo): void {
+    $links = ['conta' => 'Encomendas', 'perfil' => 'Os meus dados', 'moradas' => 'Moradas', 'favoritos' => 'Favoritos'];
+    echo '<div class="pills" style="margin-bottom:34px">';
+    foreach ($links as $k => $l) echo '<a class="pill ' . ($ativo === $k ? 'active' : '') . '" href="' . e(url("$k.php")) . '">' . e($l) . '</a>';
+    echo '<a class="pill" href="' . e(url('logout.php')) . '">Sair</a></div>';
 }

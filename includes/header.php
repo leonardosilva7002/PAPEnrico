@@ -24,6 +24,9 @@ $count     = cart_count();
     <nav class="menu">
       <a class="link <?= $active === 'home' ? 'active' : '' ?>" href="<?= url('index.php') ?>">Início</a>
       <a class="link <?= $active === 'loja' ? 'active' : '' ?>" href="<?= url('loja.php') ?>">Loja</a>
+      <a class="link <?= $active === 'blog' ? 'active' : '' ?>" href="<?= url('blog.php') ?>">Novidades</a>
+      <a class="link <?= $active === 'sobre' ? 'active' : '' ?>" href="<?= url('sobre.php') ?>">Sobre</a>
+      <a class="link <?= $active === 'contactos' ? 'active' : '' ?>" href="<?= url('contactos.php') ?>">Contactos</a>
       <?php if (user_id()): ?>
         <a class="link <?= $active === 'conta' ? 'active' : '' ?>" href="<?= url('conta.php') ?>">Conta</a>
         <a class="link" href="<?= url('logout.php') ?>">Sair</a>
@@ -32,6 +35,9 @@ $count     = cart_count();
       <?php endif; ?>
     </nav>
     <div class="icons">
+      <a href="<?= url('favoritos.php') ?>" class="cart-link" aria-label="Favoritos" title="Favoritos">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>
+      </a>
       <a href="<?= url('carrinho.php') ?>" class="cart-link" aria-label="Carrinho">
         <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 016 0"/></svg>
         <?php if ($count > 0): ?><span class="badge"><?= $count ?></span><?php endif; ?>

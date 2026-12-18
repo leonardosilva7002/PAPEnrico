@@ -9,15 +9,17 @@ $erro = ''; $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $email = strtolower(trim($_POST['email'] ?? ''));
-    $s = db()->prepare('SELECT id, password FROM utilizadores WHERE email = ?'); $s->execute([$email]);
+    $s = db()->prepare('SELECT id, password, ativo FROM utilizadores WHERE email = ?'); $s->execute([$email]);
     $u = $s->fetch();
-    if ($u && password_verify($_POST['password'] ?? '', $u['password'])) {
+    if ($u && !$u['ativo'] && password_verify($_POST['password'] ?? '', $u['password'])) {
+        $erro = 'Esta conta foi desativada. Contacta-nos para mais informações.';
+    } elseif ($u && $u['ativo'] && password_verify($_POST['password'] ?? '', $u['password'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$u['id'];
         flash('success', 'Sessão iniciada.');
         redirect($nextSafe);
     }
-    $erro = 'Email ou password incorretos.';
+    if (!$erro) $erro = 'Email ou password incorretos.';
 }
 $pageTitle = 'Entrar'; $active = 'login';
 require 'includes/header.php';
@@ -31,6 +33,7 @@ require 'includes/header.php';
     <div class="field"><label>Password</label><input type="password" name="password" required></div>
     <button class="btn block">Entrar</button>
   </form>
+  <div class="alt"><a href="<?= url('recuperar.php') ?>">Esqueci-me da password</a></div>
   <div class="alt">Ainda não tens conta? <a href="<?= url('registo.php') ?>">Criar conta</a></div>
 </div></div>
 <?php require 'includes/footer.php'; ?>

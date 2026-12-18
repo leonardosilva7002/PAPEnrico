@@ -6,7 +6,7 @@ CREATE DATABASE IF NOT EXISTS loja_streetwear CHARACTER SET utf8mb4 COLLATE utf8
 USE loja_streetwear;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS encomenda_itens, encomendas, produto_tamanhos, produto_imagens, produtos, categorias, utilizadores, admins;
+DROP TABLE IF EXISTS password_resets, favoritos, moradas, mensagens, posts, cupoes, encomenda_itens, encomendas, produto_tamanhos, produto_imagens, produtos, categorias, utilizadores, admins;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE utilizadores (
@@ -15,6 +15,7 @@ CREATE TABLE utilizadores (
   email VARCHAR(150) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   telefone VARCHAR(20) NULL,
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -72,6 +73,10 @@ CREATE TABLE encomendas (
   codigo_postal VARCHAR(10) NOT NULL,
   cidade VARCHAR(80) NOT NULL,
   pagamento VARCHAR(30) NOT NULL,
+  subtotal DECIMAL(9,2) NULL,
+  portes DECIMAL(6,2) NULL,
+  desconto DECIMAL(9,2) NOT NULL DEFAULT 0,
+  cupao VARCHAR(30) NULL,
   total DECIMAL(9,2) NOT NULL,
   estado ENUM('pendente','paga','enviada','concluida','cancelada') NOT NULL DEFAULT 'pendente',
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -88,6 +93,71 @@ CREATE TABLE encomenda_itens (
   preco DECIMAL(8,2) NOT NULL,
   FOREIGN KEY (encomenda_id) REFERENCES encomendas(id) ON DELETE CASCADE,
   FOREIGN KEY (produto_id) REFERENCES produtos(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ---------- Tabelas da expansão ----------
+CREATE TABLE moradas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilizador_id INT NOT NULL,
+  etiqueta VARCHAR(40) NOT NULL DEFAULT 'Casa',
+  nome VARCHAR(100) NOT NULL,
+  telefone VARCHAR(20) NOT NULL,
+  morada VARCHAR(200) NOT NULL,
+  codigo_postal VARCHAR(10) NOT NULL,
+  cidade VARCHAR(80) NOT NULL,
+  principal TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE favoritos (
+  utilizador_id INT NOT NULL,
+  produto_id INT NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (utilizador_id, produto_id),
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE,
+  FOREIGN KEY (produto_id) REFERENCES produtos(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE cupoes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  codigo VARCHAR(30) NOT NULL UNIQUE,
+  tipo ENUM('percentagem','fixo') NOT NULL DEFAULT 'percentagem',
+  valor DECIMAL(8,2) NOT NULL,
+  minimo DECIMAL(8,2) NOT NULL DEFAULT 0,
+  usos_max INT NULL,
+  usos INT NOT NULL DEFAULT 0,
+  validade DATE NULL,
+  ativo TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE mensagens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  assunto VARCHAR(150) NOT NULL,
+  mensagem TEXT NOT NULL,
+  lida TINYINT(1) NOT NULL DEFAULT 0,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE posts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(160) NOT NULL,
+  slug VARCHAR(180) NOT NULL UNIQUE,
+  resumo VARCHAR(300) NULL,
+  conteudo TEXT NOT NULL,
+  publicado TINYINT(1) NOT NULL DEFAULT 1,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE password_resets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilizador_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expira_em DATETIME NOT NULL,
+  usado TINYINT(1) NOT NULL DEFAULT 0,
+  INDEX (token_hash),
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------- Dados iniciais ----------
@@ -112,3 +182,11 @@ INSERT INTO produto_tamanhos (produto_id, tamanho, stock) VALUES
  (4,'Único',20),
  (5,'S',8),(5,'M',10),(5,'L',10),
  (6,'M',7),(6,'L',7),(6,'XL',3);
+
+INSERT INTO cupoes (codigo, tipo, valor, minimo, usos_max, validade) VALUES
+ ('BEMVINDO10','percentagem',10,0,NULL,NULL),
+ ('MENOS5','fixo',5,30,100,'2030-12-31');
+
+INSERT INTO posts (titulo, slug, resumo, conteudo) VALUES
+ ('Drop 01: o primeiro capítulo','drop-01-primeiro-capitulo','Conta-te como nasceu a primeira coleção da ObscureCult.','A ObscureCult nasceu da vontade de fazer roupa que não segue tendências.\n\nO Drop 01 reúne t-shirts oversized, hoodies pesados e calças cargo, todos pensados para durar.\n\nObrigado a quem já faz parte do culto.'),
+ ('Como escolher o teu tamanho','como-escolher-o-teu-tamanho','Guia rápido para acertar no corte oversized.','As nossas peças têm corte largo. Se gostas do efeito oversized, escolhe o teu tamanho habitual.\n\nSe preferes um ajuste mais regular, desce um tamanho.\n\nEm caso de dúvida, fala connosco na página de contactos.');

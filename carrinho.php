@@ -3,6 +3,15 @@ require_once 'includes/functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    $acao0 = $_POST['acao'] ?? '';
+    if ($acao0 === 'cupao') {
+        $sub0 = cart_subtotal(cart_items());
+        [$c, $err] = cupao_validar($_POST['codigo'] ?? '', $sub0);
+        if ($c) { $_SESSION['cupao'] = $c['codigo']; flash('success', 'Cupão ' . $c['codigo'] . ' aplicado!'); }
+        else flash('error', $err);
+        redirect('carrinho.php');
+    }
+    if ($acao0 === 'remover_cupao') { unset($_SESSION['cupao']); redirect('carrinho.php'); }
     $key = $_POST['key'] ?? '';
     if (isset($_SESSION['cart'][$key])) {
         if (($_POST['acao'] ?? '') === 'remover') {
@@ -23,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Carrinho';
 require 'includes/header.php';
 $items = cart_items();
-$sub = cart_subtotal($items); $ship = cart_shipping($sub); $total = $sub + $ship;
+$t = cart_totals($items); $sub = $t['sub']; $ship = $t['ship']; $total = $t['total'];
 ?>
 <div class="page-top"><div class="container"><h1>Carrinho</h1><p><?= cart_count() ?> artigo(s)</p></div></div>
 <div class="container">
@@ -55,10 +64,19 @@ $sub = cart_subtotal($items); $ship = cart_shipping($sub); $total = $sub + $ship
     <aside class="summary reveal">
       <h3>Resumo</h3>
       <div class="sum-line"><span>Subtotal</span><span><?= money($sub) ?></span></div>
+      <?php if ($t['cupao']): ?>
+        <div class="sum-line"><span>Cupão <?= e($t['cupao']['codigo']) ?></span><span>− <?= money($t['desc']) ?></span></div>
+      <?php endif; ?>
       <div class="sum-line"><span>Envio</span><span><?= $ship > 0 ? money($ship) : 'Grátis' ?></span></div>
       <?php if ($ship > 0): ?><div class="free-note">Faltam <?= money(PORTES_GRATIS_ACIMA - $sub) ?> para envio grátis.</div><?php endif; ?>
       <div class="sum-line total"><span>Total</span><span><?= money($total) ?></span></div>
       <br>
+      <?php if ($t['cupao']): ?>
+        <form method="post" style="margin-bottom:16px"><?= csrf_field() ?><input type="hidden" name="acao" value="remover_cupao"><button class="link-btn">Remover cupão</button></form>
+      <?php else: ?>
+        <form method="post" class="inline-form" style="margin-bottom:16px;flex-wrap:nowrap"><?= csrf_field() ?><input type="hidden" name="acao" value="cupao">
+          <div class="field" style="margin:0;flex:1"><input name="codigo" placeholder="Código de cupão" style="padding:11px 14px"></div><button class="btn small ghost">Aplicar</button></form>
+      <?php endif; ?>
       <a href="<?= url('checkout.php') ?>" class="btn block"><?= user_id() ? 'Finalizar encomenda' : 'Entrar e finalizar' ?></a>
       <?php if (!user_id()): ?><p class="free-note" style="text-align:center;margin-top:14px">Precisas de ter conta para encomendar.</p><?php endif; ?>
     </aside>

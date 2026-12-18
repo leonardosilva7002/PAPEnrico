@@ -13,8 +13,9 @@ $nova = (int)($_GET['nova'] ?? 0);
 ?>
 <div class="page-top"><div class="container"><h1>Olá, <?= e(explode(' ', $user['nome'])[0]) ?></h1><p><?= e($user['email']) ?></p></div></div>
 <section style="padding-top:40px"><div class="container">
+  <?php conta_nav('conta'); ?>
   <?php if ($nova): ?>
-    <div class="flash success" style="animation:none;margin-bottom:30px">✔ Encomenda #<?= $nova ?> registada com sucesso! Obrigado pela compra.</div>
+    <div class="flash success" style="animation:none;margin-bottom:30px">✔ Encomenda #<?= $nova ?> registada com sucesso! Obrigado pela compra. <a href="<?= url('encomenda.php?id=' . $nova) ?>" style="text-decoration:underline">Ver fatura</a></div>
   <?php endif; ?>
   <div class="section-head"><h2 style="font-size:2rem">As minhas encomendas</h2></div>
   <?php if (!$encs): ?>
@@ -22,10 +23,11 @@ $nova = (int)($_GET['nova'] ?? 0);
   <?php else: ?>
     <?php foreach ($encs as $en): $itSt->execute([$en['id']]); $its = $itSt->fetchAll(); ?>
     <div class="summary reveal" style="position:static;margin-bottom:20px">
-      <div class="sum-line" style="flex-wrap:wrap;gap:10px">
+      <div class="sum-line" style="flex-wrap:wrap;gap:10px;align-items:center">
         <strong>Encomenda #<?= $en['id'] ?></strong>
         <span><?= date('d/m/Y H:i', strtotime($en['criado_em'])) ?></span>
         <span class="status <?= e($en['estado']) ?>"><?= e($en['estado']) ?></span>
+        <a class="btn small ghost" href="<?= url('encomenda.php?id=' . $en['id']) ?>">Detalhe / fatura</a>
       </div>
       <?php foreach ($its as $it): ?>
         <div class="sum-line"><span><?= e($it['nome_produto']) ?> (<?= e($it['tamanho']) ?>) ×<?= $it['quantidade'] ?></span><span><?= money($it['preco'] * $it['quantidade']) ?></span></div>
